@@ -16,6 +16,28 @@
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
+  <div class="page-transition" id="pageTransition" aria-hidden="true">
+    <div class="page-transition__brand">
+      <span class="page-transition__mark">A<span>M</span></span>
+      <span class="page-transition__name">Aracely Moreno<em>Countertops</em></span>
+    </div>
+  </div>
+  <script>
+  (function(){
+    try{
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (sessionStorage.getItem("ptEnter") === "1") {
+        sessionStorage.removeItem("ptEnter");
+        var el = document.getElementById("pageTransition");
+        el.classList.add("pt-no-anim");
+        el.style.transform = "translateX(0)";
+        var b = el.querySelector(".page-transition__brand");
+        if (b) b.classList.add("is-shown");
+        el.dataset.enter = "1";
+      }
+    } catch(e){}
+  })();
+  </script>
   <svg class="stone-defs" aria-hidden="true" focusable="false" width="0" height="0"><defs>
     <filter id="marbleFilter"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.05" numOctaves="5" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.6 -1.6 -1.6 0 1.35" result="v"/><feComposite operator="in" in="v" in2="SourceGraphic"/></filter>
     <filter id="graniteFilter"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3" result="n"/><feColorMatrix in="n" type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0.5"/></feComponentTransfer></filter>

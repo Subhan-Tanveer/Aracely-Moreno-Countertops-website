@@ -23,20 +23,95 @@
     setupReviews();
     setupLightbox();
     setupVideos();
+    var arrivingViaTransition = setupPageTransition();
 
-    // Preloader
+    // Preloader (index.html only) — skip it if the wipe transition already covered the load
     var pre = document.getElementById("preloader");
-    var fill = document.querySelector(".preloader__fill");
-    if (fill) { requestAnimationFrame(function () { fill.style.transition = "width .9s cubic-bezier(.22,.61,.36,1)"; fill.style.width = "100%"; }); }
-    window.addEventListener("load", function () {
-      setTimeout(function () {
-        document.body.classList.add("is-loaded");
-        startSmoothScroll();
-        playHeroIntro();
-      }, reduceMotion ? 0 : 450);
+    if (pre && arrivingViaTransition) {
+      pre.style.display = "none";
+      document.body.classList.add("is-loaded");
+      startSmoothScroll();
+      playHeroIntro();
+    } else if (pre) {
+      var fill = document.querySelector(".preloader__fill");
+      if (fill) { requestAnimationFrame(function () { fill.style.transition = "width .9s cubic-bezier(.22,.61,.36,1)"; fill.style.width = "100%"; }); }
+      window.addEventListener("load", function () {
+        setTimeout(function () {
+          document.body.classList.add("is-loaded");
+          startSmoothScroll();
+          playHeroIntro();
+        }, reduceMotion ? 0 : 450);
+      });
+      // safety: never trap behind preloader
+      setTimeout(function () { document.body.classList.add("is-loaded"); }, 2500);
+    } else {
+      document.body.classList.add("is-loaded");
+      startSmoothScroll();
+      playHeroIntro();
+    }
+  }
+
+  /* -------------------- Page transition (brand wipe) -------------------- */
+  // Full-page multi-page site (no client-side router), so the wipe is split across two loads:
+  // outgoing page animates the panel in from the left to cover the screen, then a flag in
+  // sessionStorage tells the destination page to start already-covered and wipe out to the right.
+  var PT_DURATION = 650; // ms — within the requested 0.6-0.7s window
+
+  function isInternalPageLink(a) {
+    var href = a.getAttribute("href") || "";
+    if (!href || href.charAt(0) === "#") return false;
+    if (href.indexOf("mailto:") === 0 || href.indexOf("tel:") === 0 || href.indexOf("javascript:") === 0) return false;
+    if (a.target && a.target !== "" && a.target !== "_self") return false;
+    if (a.hasAttribute("download")) return false;
+    var url;
+    try { url = new URL(a.href, window.location.href); } catch (err) { return false; }
+    if (url.origin !== window.location.origin) return false;
+    if (url.pathname === window.location.pathname && url.hash) return false; // same-page anchor
+    return true;
+  }
+
+  function setupPageTransition() {
+    var overlay = document.getElementById("pageTransition");
+    if (!overlay) return false;
+    if (reduceMotion) { overlay.style.display = "none"; return false; }
+
+    var brand = overlay.querySelector(".page-transition__brand");
+    var arrivingViaTransition = overlay.dataset.enter === "1";
+
+    if (arrivingViaTransition) {
+      // Panel is already instantly covering (set by the inline head script, no flash).
+      // Wait a beat so it reads intentionally, then wipe it out to the right.
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          overlay.classList.remove("pt-no-anim");
+          if (brand) brand.classList.remove("is-shown");
+          overlay.style.transform = "translateX(100%)";
+        });
+      });
+    }
+
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest("a");
+      if (!a || !isInternalPageLink(a)) return;
+      e.preventDefault();
+      var dest = a.href;
+
+      // Reset to hidden-left instantly, then animate in from the left to cover the screen.
+      overlay.classList.add("pt-no-anim");
+      overlay.style.transform = "translateX(-100%)";
+      void overlay.offsetWidth; // force reflow
+      overlay.classList.remove("pt-no-anim");
+      requestAnimationFrame(function () {
+        overlay.style.transform = "translateX(0)";
+        if (brand) setTimeout(function () { brand.classList.add("is-shown"); }, 260);
+      });
+
+      try { sessionStorage.setItem("ptEnter", "1"); } catch (err) {}
+      setTimeout(function () { window.location.href = dest; }, PT_DURATION);
     });
-    // safety: never trap behind preloader
-    setTimeout(function () { document.body.classList.add("is-loaded"); }, 2500);
+
+    return arrivingViaTransition;
   }
 
   /* -------------------- Smooth scroll (Lenis) -------------------- */

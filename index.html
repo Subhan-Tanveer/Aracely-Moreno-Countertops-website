@@ -41,6 +41,28 @@
 </head>
 
 <body>
+  <div class="page-transition" id="pageTransition" aria-hidden="true">
+    <div class="page-transition__brand">
+      <span class="page-transition__mark">A<span>M</span></span>
+      <span class="page-transition__name">Aracely Moreno<em>Countertops</em></span>
+    </div>
+  </div>
+  <script>
+  (function(){
+    try{
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (sessionStorage.getItem("ptEnter") === "1") {
+        sessionStorage.removeItem("ptEnter");
+        var el = document.getElementById("pageTransition");
+        el.classList.add("pt-no-anim");
+        el.style.transform = "translateX(0)";
+        var b = el.querySelector(".page-transition__brand");
+        if (b) b.classList.add("is-shown");
+        el.dataset.enter = "1";
+      }
+    } catch(e){}
+  })();
+  </script>
   <div class="preloader" id="preloader" aria-hidden="true">
     <div class="preloader__inner">
       <span class="preloader__mark">A<span>M</span></span>
