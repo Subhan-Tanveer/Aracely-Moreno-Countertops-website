@@ -1,0 +1,369 @@
+/* =========================================================
+   Aracely Moreno Countertops — interactions
+   Lenis smooth scroll · GSAP ScrollTrigger · custom widgets
+   Degrades gracefully if libraries or JS fail.
+   ========================================================= */
+(function () {
+  "use strict";
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var mqTouch = window.matchMedia("(max-width: 820px)");
+
+  document.addEventListener("DOMContentLoaded", init);
+
+  function init() {
+    document.getElementById("year").textContent = new Date().getFullYear();
+    buildGallery();
+    setupNav();
+    setupForm();
+    setupReveals();      // works with or without GSAP
+    setupHeader();
+    setupCounters();
+    setupRevealSlider();
+    setupReviews();
+    setupLightbox();
+
+    // Preloader
+    var pre = document.getElementById("preloader");
+    var fill = document.querySelector(".preloader__fill");
+    if (fill) { requestAnimationFrame(function () { fill.style.transition = "width .9s cubic-bezier(.22,.61,.36,1)"; fill.style.width = "100%"; }); }
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        document.body.classList.add("is-loaded");
+        startSmoothScroll();
+        playHeroIntro();
+      }, reduceMotion ? 0 : 450);
+    });
+    // safety: never trap behind preloader
+    setTimeout(function () { document.body.classList.add("is-loaded"); }, 2500);
+  }
+
+  /* -------------------- Smooth scroll (Lenis) -------------------- */
+  var lenis = null;
+  function startSmoothScroll() {
+    if (reduceMotion || typeof Lenis === "undefined" || mqTouch.matches) return;
+    lenis = new Lenis({ duration: 1.1, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, smoothWheel: true });
+    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+    if (window.ScrollTrigger) { lenis.on("scroll", ScrollTrigger.update); }
+  }
+  function scrollTo(target) {
+    var el = typeof target === "string" ? document.querySelector(target) : target;
+    if (!el) return;
+    if (lenis) lenis.scrollTo(el, { offset: -70 });
+    else { var y = el.getBoundingClientRect().top + window.pageYOffset - 70; window.scrollTo({ top: y, behavior: reduceMotion ? "auto" : "smooth" }); }
+  }
+
+  /* -------------------- Hero intro -------------------- */
+  function playHeroIntro() {
+    var items = document.querySelectorAll("[data-load]");
+    function show() { items.forEach(function (el) { el.style.opacity = "1"; el.style.transform = "none"; }); }
+    if (reduceMotion || typeof gsap === "undefined") { show(); return; }
+    gsap.set(items, { opacity: 0, y: 24 });
+    gsap.to(items, {
+      opacity: 1, y: 0, duration: 0.85, ease: "power3.out", stagger: 0.09, delay: 0.1,
+      onComplete: function () { items.forEach(function (el) { el.style.opacity = ""; el.style.transform = ""; }); }
+    });
+    // Hard safety: if rAF is throttled (tab hidden on load), timers still fire — never leave hero invisible.
+    setTimeout(function () {
+      items.forEach(function (el) { if (getComputedStyle(el).opacity === "0") { el.style.opacity = "1"; el.style.transform = "none"; } });
+    }, 1700);
+  }
+
+  /* -------------------- Scroll reveals -------------------- */
+  function setupReveals() {
+    var els = document.querySelectorAll("[data-reveal]");
+    if (reduceMotion) { els.forEach(function (e) { e.classList.add("is-in"); }); return; }
+
+    if (window.gsap && window.ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+      els.forEach(function (el) {
+        var group = el.hasAttribute("data-stagger")
+          ? Array.prototype.filter.call(el.parentNode.children, function (c) { return c.hasAttribute("data-stagger"); })
+          : [el];
+        if (el.hasAttribute("data-stagger") && group[0] !== el) return; // batch once
+        ScrollTrigger.create({
+          trigger: el, start: "top 84%", once: true,
+          onEnter: function () {
+            gsap.to(group, { opacity: 1, y: 0, duration: 0.85, ease: "power3.out", stagger: 0.09 });
+            group.forEach(function (g) { g.classList.add("is-in"); });
+          }
+        });
+        gsap.set(group, { opacity: 0, y: 28 });
+      });
+      // process progress line
+      var proc = document.querySelector(".process__list");
+      var fill = document.querySelector(".process__progress-fill");
+      return;
+    }
+
+    // Fallback: IntersectionObserver + CSS classes
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          var el = en.target;
+          if (el.hasAttribute("data-stagger")) {
+            var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) { return c.hasAttribute("data-stagger"); });
+            sibs.forEach(function (s, i) { setTimeout(function () { s.classList.add("is-in"); }, i * 90); });
+          } else { el.classList.add("is-in"); }
+          io.unobserve(el);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
+    els.forEach(function (e) { io.observe(e); });
+  }
+
+  /* -------------------- Header hide/show + active link -------------------- */
+  function setupHeader() {
+    var header = document.getElementById("header");
+    var lastY = 0, ticking = false;
+    function update() {
+      var y = window.pageYOffset;
+      header.classList.toggle("is-solid", y > 40);
+      if (y > lastY && y > 460 && !document.body.classList.contains("nav-open")) header.classList.add("is-hidden");
+      else header.classList.remove("is-hidden");
+      lastY = y; ticking = false;
+    }
+    window.addEventListener("scroll", function () { if (!ticking) { requestAnimationFrame(update); ticking = true; } }, { passive: true });
+
+    // active nav link via section observers — only for in-page (#anchor) navs (home page)
+    var links = document.querySelectorAll('.nav__link[href^="#"]');
+    if (!links.length) return;
+    var map = {};
+    links.forEach(function (l) { var id = l.getAttribute("href").slice(1); if (id) map[id] = l; });
+    var secObs = new IntersectionObserver(function (ents) {
+      ents.forEach(function (e) {
+        if (e.isIntersecting && map[e.target.id]) {
+          links.forEach(function (l) { l.classList.remove("is-active"); });
+          map[e.target.id].classList.add("is-active");
+        }
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) secObs.observe(s); });
+  }
+
+  /* -------------------- Nav (mobile + smooth anchors) -------------------- */
+  function setupNav() {
+    var burger = document.getElementById("burger");
+    var nav = document.getElementById("nav");
+    function close() { nav.classList.remove("is-open"); burger.setAttribute("aria-expanded", "false"); document.body.classList.remove("nav-open"); }
+    burger.addEventListener("click", function () {
+      var open = nav.classList.toggle("is-open");
+      burger.setAttribute("aria-expanded", String(open));
+      document.body.classList.toggle("nav-open", open);
+    });
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        var href = a.getAttribute("href");
+        if (href.length < 2) return;
+        var target = document.querySelector(href);
+        if (!target) return;
+        e.preventDefault(); close(); scrollTo(target);
+      });
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+  }
+
+  /* -------------------- Animated counters -------------------- */
+  function setupCounters() {
+    var nums = document.querySelectorAll("[data-count]");
+    var io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target, target = parseFloat(el.getAttribute("data-count"));
+        var dec = parseInt(el.getAttribute("data-decimals") || "0", 10);
+        io.unobserve(el);
+        if (reduceMotion) { el.textContent = target.toFixed(dec); return; }
+        var start = performance.now(), dur = 2200;
+        function tick(now) {
+          var p = Math.min((now - start) / dur, 1);
+          var eased = 1 - Math.pow(2, -10 * p); // ease-out-expo
+          el.textContent = (target * eased).toFixed(dec);
+          if (p < 1) requestAnimationFrame(tick); else el.textContent = target.toFixed(dec);
+        }
+        requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.5 });
+    nums.forEach(function (n) { io.observe(n); });
+  }
+
+  /* -------------------- Before / After reveal slider -------------------- */
+  function setupRevealSlider() {
+    var frame = document.querySelector(".reveal-slider__frame");
+    if (!frame) return;
+    var before = document.getElementById("revealBefore");
+    var handle = document.getElementById("revealHandle");
+    var dragging = false;
+    function setPos(pct) {
+      pct = Math.max(0, Math.min(100, pct));
+      before.style.width = pct + "%";
+      handle.style.left = pct + "%";
+      handle.setAttribute("aria-valuenow", Math.round(pct));
+    }
+    function fromEvent(clientX) {
+      var r = frame.getBoundingClientRect();
+      setPos(((clientX - r.left) / r.width) * 100);
+    }
+    frame.addEventListener("pointerdown", function (e) { dragging = true; handle.setPointerCapture && handle.setPointerCapture(e.pointerId); fromEvent(e.clientX); });
+    window.addEventListener("pointermove", function (e) { if (dragging) fromEvent(e.clientX); });
+    window.addEventListener("pointerup", function () { dragging = false; });
+    handle.addEventListener("keydown", function (e) {
+      var cur = parseFloat(handle.getAttribute("aria-valuenow")) || 50;
+      if (e.key === "ArrowLeft") { setPos(cur - 4); e.preventDefault(); }
+      if (e.key === "ArrowRight") { setPos(cur + 4); e.preventDefault(); }
+    });
+    // subtle auto "nudge" when scrolled into view (once), if motion allowed
+    if (!reduceMotion && window.gsap && window.ScrollTrigger) {
+      ScrollTrigger.create({
+        trigger: frame, start: "top 70%", once: true, onEnter: function () {
+          var o = { v: 50 };
+          gsap.to(o, { v: 66, duration: 1, ease: "power2.inOut", yoyo: true, repeat: 1, onUpdate: function () { setPos(o.v); } });
+        }
+      });
+    }
+  }
+
+  /* -------------------- Reviews carousel -------------------- */
+  function setupReviews() {
+    var track = document.getElementById("reviewsTrack");
+    if (!track) return;
+    var cards = track.children, idx = 0;
+    function cardStep() { return cards[0].getBoundingClientRect().width + 19.2; /* gap ~1.2rem */ }
+    function go(n) {
+      var max = cards.length - Math.max(1, Math.floor(track.parentElement.getBoundingClientRect().width / cardStep()));
+      idx = Math.max(0, Math.min(n, Math.max(0, max)));
+      track.style.transform = "translateX(" + (-idx * cardStep()) + "px)";
+    }
+    document.getElementById("revNext").addEventListener("click", function () { go(idx + 1); pause(); });
+    document.getElementById("revPrev").addEventListener("click", function () { go(idx - 1); pause(); });
+    window.addEventListener("resize", function () { go(idx); });
+
+    var timer = null, paused = false;
+    function auto() { if (reduceMotion) return; timer = setInterval(function () {
+      if (paused) return;
+      var max = cards.length - Math.max(1, Math.floor(track.parentElement.getBoundingClientRect().width / cardStep()));
+      go(idx >= max ? 0 : idx + 1);
+    }, 5000); }
+    function pause() { paused = true; setTimeout(function () { paused = false; }, 9000); }
+    track.parentElement.addEventListener("mouseenter", function () { paused = true; });
+    track.parentElement.addEventListener("mouseleave", function () { paused = false; });
+    auto();
+  }
+
+  /* -------------------- Gallery build + filter -------------------- */
+  var PROJECTS = [
+    { t: "Sundance West Kitchen", m: "Calacatta Quartz · Mitered Edge · 6 days", cat: "kitchen", stone: "quartz", size: "wide" },
+    { t: "Ridglea Hills Remodel", m: "Black Pearl Granite · Ogee Edge · 5 days", cat: "kitchen", stone: "granite", size: "" },
+    { t: "Arlington Master Bath", m: "Carrara Marble · Undermount · 3 days", cat: "bath", stone: "marble", size: "" },
+    { t: "TCU-Area Waterfall Island", m: "Taj Mahal Quartzite · 7 days", cat: "kitchen", stone: "quartzite", size: "tall" },
+    { t: "Near Southside Café Bar", m: "Leathered Granite · Commercial · 4 days", cat: "commercial", stone: "granite", size: "" },
+    { t: "Keller Guest Vanity", m: "White Quartz · Integrated Sink · 2 days", cat: "bath", stone: "quartz", size: "" },
+    { t: "Fairmount Galley Kitchen", m: "Marble · Full-Height Backsplash · 5 days", cat: "kitchen", stone: "marble", size: "" },
+    { t: "Alliance Office Reception", m: "Quartzite · Book-Matched · 8 days", cat: "commercial", stone: "quartzite", size: "wide" }
+  ];
+  function buildGallery() {
+    var grid = document.getElementById("galleryGrid");
+    if (!grid) return;
+    var limit = parseInt(grid.getAttribute("data-limit") || "0", 10);
+    var list = limit > 0 ? PROJECTS.slice(0, limit) : PROJECTS;
+    list.forEach(function (p) {
+      var tile = document.createElement("button");
+      tile.className = "tile" + (!limit && p.size ? " tile--" + p.size : "");
+      tile.setAttribute("data-cat", p.cat);
+      tile.setAttribute("data-stone", p.stone);
+      tile.setAttribute("aria-label", p.t + " — " + p.m);
+      tile.setAttribute("data-reveal", "");
+      tile.setAttribute("data-stagger", "");
+      tile.innerHTML =
+        '<div class="stone-surface stone-surface--' + p.stone + '"></div>' +
+        '<span class="tile__plus" aria-hidden="true">+</span>' +
+        '<div class="tile__meta"><h4>' + p.t + '</h4><span>' + p.m + '</span></div>';
+      tile.addEventListener("click", function () { openLightbox(p); });
+      grid.appendChild(tile);
+    });
+
+    var chips = document.querySelectorAll(".chip");
+    chips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        chips.forEach(function (c) { c.classList.remove("is-active"); });
+        chip.classList.add("is-active");
+        var f = chip.getAttribute("data-filter");
+        grid.querySelectorAll(".tile").forEach(function (t) {
+          var show = f === "all" || t.getAttribute("data-cat") === f;
+          t.style.display = show ? "" : "none";
+          if (show && window.gsap && !reduceMotion) gsap.fromTo(t, { opacity: .2, scale: .96 }, { opacity: 1, scale: 1, duration: .5, ease: "power2.out" });
+        });
+      });
+    });
+  }
+
+  /* -------------------- Lightbox -------------------- */
+  var lbLastFocus = null;
+  function openLightbox(p) {
+    var lb = document.getElementById("lightbox");
+    var stage = document.getElementById("lightboxStage");
+    stage.innerHTML = '<div class="stone-surface stone-surface--' + p.stone + '"></div>' +
+      '<div class="lightbox__cap"><h4>' + p.t + '</h4><span>' + p.m + '</span></div>';
+    lb.classList.add("is-open"); lb.setAttribute("aria-hidden", "false");
+    lbLastFocus = document.activeElement;
+    document.getElementById("lightboxClose").focus();
+    if (lenis) lenis.stop();
+    document.body.style.overflow = "hidden";
+  }
+  function setupLightbox() {
+    var lb = document.getElementById("lightbox");
+    if (!lb) return;
+    function close() {
+      lb.classList.remove("is-open"); lb.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = ""; if (lenis) lenis.start();
+      if (lbLastFocus) lbLastFocus.focus();
+    }
+    document.getElementById("lightboxClose").addEventListener("click", close);
+    lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && lb.classList.contains("is-open")) close(); });
+  }
+
+  /* -------------------- Contact form -------------------- */
+  function setupForm() {
+    var form = document.getElementById("quoteForm");
+    if (!form) return;
+    var success = document.getElementById("formSuccess");
+    var errorMsg = document.getElementById("formError");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      errorMsg.hidden = true;
+      var valid = true;
+      form.querySelectorAll("[required]").forEach(function (f) {
+        var ok = f.checkValidity() && f.value.trim() !== "";
+        f.closest(".field").classList.toggle("is-error", !ok);
+        if (!ok) valid = false;
+      });
+      if (!valid) { errorMsg.hidden = false; return; }
+      if (form.querySelector('[name="_gotcha"]').value) return; // honeypot tripped
+
+      var btn = document.getElementById("formSubmit");
+      var action = form.getAttribute("action") || "";
+      var usePlaceholder = action.indexOf("your-form-id") !== -1 || action === "";
+
+      if (usePlaceholder) {
+        // No endpoint wired yet — show success UX locally (see README to connect Formspree)
+        showSuccess();
+        return;
+      }
+      btn.disabled = true; btn.textContent = "Sending…";
+      fetch(action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+        .then(function (r) { if (r.ok) showSuccess(); else throw new Error("bad"); })
+        .catch(function () { errorMsg.hidden = false; errorMsg.textContent = "Something went wrong. Please call us at (817) 298-1743."; })
+        .finally(function () { btn.disabled = false; btn.textContent = "Request My Free Quote"; });
+    });
+
+    function showSuccess() {
+      form.reset();
+      success.hidden = false;
+      if (window.gsap && !reduceMotion) gsap.fromTo(success, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: .6, ease: "power3.out" });
+      form.querySelectorAll(".is-error").forEach(function (f) { f.classList.remove("is-error"); });
+      setTimeout(function () { success.hidden = true; }, 8000);
+    }
+  }
+})();
