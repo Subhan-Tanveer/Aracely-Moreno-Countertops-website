@@ -86,8 +86,10 @@
   <main id="main">
     <!-- HERO -->
     <section class="hero" id="hero">
-      <div class="hero__bg" data-parallax="0.25" aria-hidden="true">
-        <div class="stone-surface stone-surface--granite"></div>
+      <div class="hero__bg" aria-hidden="true">
+        <video class="media-cover" autoplay muted loop playsinline preload="metadata" poster="public/images/hero-home.jpg">
+          <source src="public/videos/hero-home.mp4" type="video/mp4" />
+        </video>
         <div class="hero__vignette"></div>
       </div>
       <div class="hero__grid">
@@ -115,12 +117,12 @@
         <figure class="reveal-slider" data-load="8" aria-label="Before and after kitchen transformation. Drag the handle to compare.">
           <div class="reveal-slider__frame">
             <div class="reveal-slider__after">
-              <div class="stone-surface stone-surface--marble"></div>
+              <img class="media-cover" src="public/images/projects/after-kitchen.jpg" alt="After — renovated kitchen with Calacatta quartz waterfall island" />
               <span class="reveal-slider__tag reveal-slider__tag--after">After</span>
               <span class="reveal-slider__caption">Calacatta quartz · waterfall island</span>
             </div>
             <div class="reveal-slider__before" id="revealBefore">
-              <div class="reveal-slider__laminate"></div>
+              <img class="media-cover" src="public/images/projects/before-kitchen.jpg" alt="Before — dated laminate kitchen" />
               <span class="reveal-slider__tag reveal-slider__tag--before">Before</span>
             </div>
             <div class="reveal-slider__handle" id="revealHandle" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="Reveal amount">
@@ -177,10 +179,10 @@
           <p class="section-lead">Every slab is a one-off. We'll match the stone to how you actually live — from bulletproof quartz to statement-piece marble.</p>
         </header>
         <div class="materials__grid">
-          <article class="mat" data-reveal data-stagger tabindex="0"><div class="mat__swatch"><div class="stone-surface stone-surface--granite"></div></div><div class="mat__body"><h3>Granite</h3><p>Natural, heat-proof, nearly indestructible. The workhorse for busy family kitchens.</p><dl class="mat__spec"><div><dt>Finish</dt><dd>Polished / Leathered</dd></div><div><dt>Best for</dt><dd>Kitchens · Islands</dd></div></dl></div></article>
-          <article class="mat" data-reveal data-stagger tabindex="0"><div class="mat__swatch"><div class="stone-surface stone-surface--marble"></div></div><div class="mat__body"><h3>Marble</h3><p>Timeless veining and a cool, soft glow. A true statement surface.</p><dl class="mat__spec"><div><dt>Finish</dt><dd>Polished / Honed</dd></div><div><dt>Best for</dt><dd>Vanities · Baking</dd></div></dl></div></article>
-          <article class="mat" data-reveal data-stagger tabindex="0"><div class="mat__swatch"><div class="stone-surface stone-surface--quartz"></div></div><div class="mat__body"><h3>Quartz</h3><p>Engineered, non-porous, stain-resistant. Zero sealing, easy life.</p><dl class="mat__spec"><div><dt>Finish</dt><dd>Polished / Matte</dd></div><div><dt>Best for</dt><dd>Kitchens · Bars</dd></div></dl></div></article>
-          <article class="mat" data-reveal data-stagger tabindex="0"><div class="mat__swatch"><div class="stone-surface stone-surface--quartzite"></div></div><div class="mat__body"><h3>Quartzite</h3><p>Marble's beauty with granite's toughness. Dramatic movement, serious durability.</p><dl class="mat__spec"><div><dt>Finish</dt><dd>Polished / Leathered</dd></div><div><dt>Best for</dt><dd>Islands · Commercial</dd></div></dl></div></article>
+          <article class="mat" data-reveal data-stagger tabindex="0"><div class="mat__swatch"><img class="media-cover" src="public/images/material-granite.jpg" alt="Polished granite countertop texture" loading="lazy" /></div><div class="mat__body"><h3>Granite</h3><p>Natural, heat-proof, nearly indestructible. The workhorse for busy family kitchens.</p><dl class="mat__spec"><div><dt>Finish</dt><dd>Polished / Leathered</dd></div><div><dt>Best for</dt><dd>Kitchens · Islands</dd></div></dl></div></article>
+          <article class="mat" data-reveal data-stagger tabindex="0"><div class="mat__swatch"><img class="media-cover" src="public/images/material-marble.jpg" alt="Polished Carrara marble countertop texture" loading="lazy" /></div><div class="mat__body"><h3>Marble</h3><p>Timeless veining and a cool, soft glow. A true statement surface.</p><dl class="mat__spec"><div><dt>Finish</dt><dd>Polished / Honed</dd></div><div><dt>Best for</dt><dd>Vanities · Baking</dd></div></dl></div></article>
+          <article class="mat" data-reveal data-stagger tabindex="0"><div class="mat__swatch"><img class="media-cover" src="public/images/material-quartz.jpg" alt="Engineered white quartz countertop texture" loading="lazy" /></div><div class="mat__body"><h3>Quartz</h3><p>Engineered, non-porous, stain-resistant. Zero sealing, easy life.</p><dl class="mat__spec"><div><dt>Finish</dt><dd>Polished / Matte</dd></div><div><dt>Best for</dt><dd>Kitchens · Bars</dd></div></dl></div></article>
+          <article class="mat" data-reveal data-stagger tabindex="0"><div class="mat__swatch"><img class="media-cover" src="public/images/material-quartzite.jpg" alt="Polished Taj Mahal quartzite countertop texture" loading="lazy" /></div><div class="mat__body"><h3>Quartzite</h3><p>Marble's beauty with granite's toughness. Dramatic movement, serious durability.</p><dl class="mat__spec"><div><dt>Finish</dt><dd>Polished / Leathered</dd></div><div><dt>Best for</dt><dd>Islands · Commercial</dd></div></dl></div></article>
         </div>
         <div class="sec-foot"><a href="services.html" class="sec-link">See everything we build <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </div>
@@ -217,9 +219,46 @@
       </div>
     </section>
 
+    <!-- IN MOTION (video showcase) -->
+    <section class="section motion" id="motion">
+      <div class="wrap">
+        <header class="section-head section-head--split" data-reveal>
+          <div><p class="eyebrow"><span class="eyebrow__dot"></span>See It In Motion</p><h2 class="section-title">Every corner of the<br /><em>shop, in a glance.</em></h2></div>
+          <p class="section-lead">From the workshop to the finished install — press play on any part of what we do, then dive into the full page.</p>
+        </header>
+        <div class="motion__grid">
+          <a class="vcard" href="about.html" aria-label="About us — our story and team">
+            <video class="media-cover" muted loop playsinline preload="none" poster="public/images/hero-about.jpg"><source src="public/videos/hero-about.mp4" type="video/mp4" /></video>
+            <span class="vcard__tag">About</span>
+            <span class="vcard__label"><h3>Our story &amp; team</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="vcard" href="services.html" aria-label="Services — what we build">
+            <video class="media-cover" muted loop playsinline preload="none" poster="public/images/hero-services.jpg"><source src="public/videos/hero-services.mp4" type="video/mp4" /></video>
+            <span class="vcard__tag">Services</span>
+            <span class="vcard__label"><h3>What we build</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="vcard" href="gallery.html" aria-label="Gallery — finished projects">
+            <video class="media-cover" muted loop playsinline preload="none" poster="public/images/hero-gallery.jpg"><source src="public/videos/hero-gallery.mp4" type="video/mp4" /></video>
+            <span class="vcard__tag">Gallery</span>
+            <span class="vcard__label"><h3>Finished projects</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="vcard" href="reviews.html" aria-label="Reviews — what customers say">
+            <video class="media-cover" muted loop playsinline preload="none" poster="public/images/hero-reviews.jpg"><source src="public/videos/hero-reviews.mp4" type="video/mp4" /></video>
+            <span class="vcard__tag">Reviews</span>
+            <span class="vcard__label"><h3>What neighbors say</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="vcard" href="contact.html" aria-label="Contact — get a free quote">
+            <video class="media-cover" muted loop playsinline preload="none" poster="public/images/hero-contact.jpg"><source src="public/videos/hero-contact.mp4" type="video/mp4" /></video>
+            <span class="vcard__tag">Contact</span>
+            <span class="vcard__label"><h3>Get a free quote</h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <!-- CTA BAND -->
     <section class="cta-band">
-      <div class="cta-band__stone" aria-hidden="true"><div class="stone-surface stone-surface--quartzite"></div></div>
+      <div class="cta-band__stone" aria-hidden="true"><video class="media-cover" muted loop playsinline preload="none" poster="public/images/cta-stone.jpg"><source src="public/videos/cta-stone.mp4" type="video/mp4" /></video></div>
       <div class="cta-band__inner wrap" data-reveal>
         <h2>Ready to <em>fall in love</em> with your kitchen again?</h2>
         <p>Free in-home consultation and measurement. No pressure, no obligation — just honest advice from people who love this work.</p>

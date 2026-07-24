@@ -22,6 +22,7 @@
     setupRevealSlider();
     setupReviews();
     setupLightbox();
+    setupVideos();
 
     // Preloader
     var pre = document.getElementById("preloader");
@@ -187,6 +188,28 @@
     nums.forEach(function (n) { io.observe(n); });
   }
 
+  /* -------------------- Background videos (autoplay when visible) -------------------- */
+  function setupVideos() {
+    var vids = [].slice.call(document.querySelectorAll("video"));
+    if (!vids.length) return;
+    if (reduceMotion) {
+      vids.forEach(function (v) { v.removeAttribute("autoplay"); v.pause && v.pause(); });
+      return;
+    }
+    var io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        else { try { v.pause(); } catch (_) {} }
+      });
+    }, { threshold: 0.12 });
+    vids.forEach(function (v) { v.muted = true; io.observe(v); });
+    // pause everything when tab is hidden (battery/perf)
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) vids.forEach(function (v) { try { v.pause(); } catch (_) {} });
+    });
+  }
+
   /* -------------------- Before / After reveal slider -------------------- */
   function setupRevealSlider() {
     var frame = document.querySelector(".reveal-slider__frame");
@@ -196,7 +219,7 @@
     var dragging = false;
     function setPos(pct) {
       pct = Math.max(0, Math.min(100, pct));
-      before.style.width = pct + "%";
+      before.style.clipPath = "inset(0 " + (100 - pct) + "% 0 0)";
       handle.style.left = pct + "%";
       handle.setAttribute("aria-valuenow", Math.round(pct));
     }
@@ -251,15 +274,16 @@
   }
 
   /* -------------------- Gallery build + filter -------------------- */
+  var IMG = "public/images/projects/";
   var PROJECTS = [
-    { t: "Sundance West Kitchen", m: "Calacatta Quartz · Mitered Edge · 6 days", cat: "kitchen", stone: "quartz", size: "wide" },
-    { t: "Ridglea Hills Remodel", m: "Black Pearl Granite · Ogee Edge · 5 days", cat: "kitchen", stone: "granite", size: "" },
-    { t: "Arlington Master Bath", m: "Carrara Marble · Undermount · 3 days", cat: "bath", stone: "marble", size: "" },
-    { t: "TCU-Area Waterfall Island", m: "Taj Mahal Quartzite · 7 days", cat: "kitchen", stone: "quartzite", size: "tall" },
-    { t: "Near Southside Café Bar", m: "Leathered Granite · Commercial · 4 days", cat: "commercial", stone: "granite", size: "" },
-    { t: "Keller Guest Vanity", m: "White Quartz · Integrated Sink · 2 days", cat: "bath", stone: "quartz", size: "" },
-    { t: "Fairmount Galley Kitchen", m: "Marble · Full-Height Backsplash · 5 days", cat: "kitchen", stone: "marble", size: "" },
-    { t: "Alliance Office Reception", m: "Quartzite · Book-Matched · 8 days", cat: "commercial", stone: "quartzite", size: "wide" }
+    { t: "Sundance West Kitchen", m: "Calacatta Quartz · Mitered Edge · 6 days", cat: "kitchen", img: IMG + "gallery-1.jpg", size: "wide" },
+    { t: "Ridglea Hills Remodel", m: "Black Pearl Granite · Ogee Edge · 5 days", cat: "kitchen", img: IMG + "gallery-2.jpg", size: "" },
+    { t: "Arlington Master Bath", m: "Carrara Marble · Undermount · 3 days", cat: "bath", img: IMG + "gallery-3.jpg", size: "" },
+    { t: "TCU-Area Waterfall Island", m: "Taj Mahal Quartzite · 7 days", cat: "kitchen", img: IMG + "gallery-4.jpg", size: "tall" },
+    { t: "Near Southside Café Bar", m: "Leathered Granite · Commercial · 4 days", cat: "commercial", img: IMG + "gallery-5.jpg", size: "" },
+    { t: "Keller Guest Vanity", m: "White Quartz · Integrated Sink · 2 days", cat: "bath", img: IMG + "gallery-6.jpg", size: "" },
+    { t: "Fairmount Galley Kitchen", m: "Marble · Full-Height Backsplash · 5 days", cat: "kitchen", img: IMG + "gallery-7.jpg", size: "" },
+    { t: "Alliance Office Reception", m: "Quartzite · Book-Matched · 8 days", cat: "commercial", img: IMG + "gallery-8.jpg", size: "wide" }
   ];
   function buildGallery() {
     var grid = document.getElementById("galleryGrid");
@@ -275,7 +299,7 @@
       tile.setAttribute("data-reveal", "");
       tile.setAttribute("data-stagger", "");
       tile.innerHTML =
-        '<div class="stone-surface stone-surface--' + p.stone + '"></div>' +
+        '<img class="media-cover" src="' + p.img + '" alt="' + p.t + ' — ' + p.m + '" loading="lazy" />' +
         '<span class="tile__plus" aria-hidden="true">+</span>' +
         '<div class="tile__meta"><h4>' + p.t + '</h4><span>' + p.m + '</span></div>';
       tile.addEventListener("click", function () { openLightbox(p); });
@@ -302,7 +326,7 @@
   function openLightbox(p) {
     var lb = document.getElementById("lightbox");
     var stage = document.getElementById("lightboxStage");
-    stage.innerHTML = '<div class="stone-surface stone-surface--' + p.stone + '"></div>' +
+    stage.innerHTML = '<img class="media-cover" src="' + p.img + '" alt="' + p.t + '" />' +
       '<div class="lightbox__cap"><h4>' + p.t + '</h4><span>' + p.m + '</span></div>';
     lb.classList.add("is-open"); lb.setAttribute("aria-hidden", "false");
     lbLastFocus = document.activeElement;
