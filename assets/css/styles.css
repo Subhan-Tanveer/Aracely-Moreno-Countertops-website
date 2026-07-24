@@ -157,10 +157,10 @@ em{ font-style:italic }
 }
 .page-transition__brand.is-shown{ opacity:1; transform:translateY(0) }
 .page-transition__mark{
-  font-family:var(--f-display); font-weight:700; font-size:1.6rem;
+  font-family:var(--f-display); font-weight:700; font-size:1.35rem;
   width:52px; height:52px; display:grid; place-items:center;
   background:rgba(243,237,226,.08); color:var(--cream-txt); border-radius:8px;
-  border:1px solid rgba(243,237,226,.16);
+  border:1px solid rgba(243,237,226,.16); white-space:nowrap; line-height:1;
 }
 .page-transition__mark span{ color:var(--terra) }
 .page-transition__name{
@@ -173,7 +173,7 @@ em{ font-style:italic }
 }
 @media (max-width:560px){
   .page-transition__brand{ gap:.6rem }
-  .page-transition__mark{ width:44px; height:44px; font-size:1.3rem }
+  .page-transition__mark{ width:44px; height:44px; font-size:1.1rem }
   .page-transition__name{ font-size:1.05rem }
 }
 
@@ -199,7 +199,7 @@ body.is-loaded .preloader{ opacity:0; visibility:hidden; transition:opacity .6s 
 .header.is-hidden{ transform:translateY(-105%) }
 
 .brand{ display:flex; align-items:center; gap:.7rem }
-.brand__mark{ font-family:var(--f-display); font-weight:700; font-size:1.5rem; width:44px; height:44px; display:grid; place-items:center; background:var(--ink); color:var(--cream-txt); border-radius:6px; letter-spacing:.02em }
+.brand__mark{ font-family:var(--f-display); font-weight:700; font-size:1.3rem; width:44px; height:44px; display:grid; place-items:center; background:var(--ink); color:var(--cream-txt); border-radius:6px; letter-spacing:0; white-space:nowrap; line-height:1 }
 .brand__mark span{ color:var(--terra) }
 .brand__text{ display:flex; flex-direction:column; line-height:1.1 }
 .brand__name{ font-family:var(--f-display); font-weight:600; font-size:1.05rem }
